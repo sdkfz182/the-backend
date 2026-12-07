@@ -1,72 +1,24 @@
 import { Hono } from 'hono'
-import { z } from 'zod'
-import { zValidator } from '@hono/zod-validator'
-import { db } from './db'
-
-// ---------- SCHEMA ----------
-
-const todoSchema = z.object({
-  title: z.string().trim().min(1),
-  completed: z.boolean().default(false),
-  description: z.string().max(2048).optional(),
-  category: z.string().optional().transform(s => s.toUpperCase()),
-  dateCreated: z.date().default(() => new Date()),
-  dateCompleted: z.date().nullish().default(null),
-  dateDeleted: z.date().nullish().default(null)
-})
-
-const createTodoSchema = todoSchema.pick({
-  title: true,
-  completed: true,
-  description: true,
-  category: true
-})
-
-const updateTodoSchema = todoSchema
-  .pick({
-    title: true,
-    description: true,
-    category: true,
-    dateCompleted: true
-  })
-  .partial()
-  .extend({
-    // redefined so the .default(false) doesn't silently reset it on every PATCH
-    completed: z.boolean().optional()
-  })
-
-// ---------- DATABASE ---------
-
-const todolist = db.collections('todolist');
-
-async function createNote(data: { title: string, description?: string, category?: string}) {
-  const result = await todoList.insertOne({
-    ...data,
-    completed: false,
-    dateCreated: new Date(),
-    dateCompleted: null,
-    dateDeleted: null
-  })
-  return result.insertedId
-}
-
-// ---------- BACKEND ----------
-
-function addNote() {
-}
-
-// ---------- ROUTES ----------
+import { logger } from 'hono/logger'
+import { HTTPException } from 'hono/http-exception'
+import todoRoutes from './routes/todo.routes'
 
 const app = new Hono()
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+app.use(logger())
 
-// Create todo
-// Get todo
-// Get all todo
-// Update todo
-// Delete todo
+app.get('/', (c) => c.json({ status: 'ok' }))
+
+app.route('/todos', todoRoutes)
+
+app.notFound((c) => c.json({ error: 'Route not found' }, 404))
+
+app.onError((err, c) => {
+    if (err instanceof HTTPException) {
+        return c.json({ error: err.message }, err.status)
+    }
+    console.error(err)
+    return c.json({ error: 'Internal server error' }, 500)
+})
 
 export default app
