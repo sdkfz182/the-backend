@@ -28,13 +28,24 @@ export async function getTodo(id: string) {
 export async function updateTodo(id: string, input: UpdateTodoInput) {
     const changes: Partial<Todo> = { ...input }
 
+    const currentTodo = await repo.findTodoById(id)
+    if (!currentTodo) throw new NotFoundError('Todo not found')
+
     // Keep dateCompleted in sync with the completed flag
     if (input.completed !== undefined) {
         changes.dateCompleted = input.completed ? new Date() : null
+
+        if(changes.completed && currentTodo.dateCompleted === null)
+            changes.dateCompleted = new Date()
+            else if(changes.completed && currentTodo.dateCompleted !== null)
+                changes.dateCompleted = currentTodo.dateCompleted
+                else if(!changes.completed && currentTodo.dateCompleted === null)
+                    changes.dateCompleted = null
+                    else if(!changes.completed && currentTodo.dateCompleted !== null)
+                        changes.dateCompleted = null
     }
 
     const todo = await repo.updateTodoById(id, changes)
-    if (!todo) throw new NotFoundError('Todo not found')
     return todo
 }
 
