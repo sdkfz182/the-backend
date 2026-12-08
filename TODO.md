@@ -7,7 +7,7 @@ Known design issues to address later. Ordered by priority.
 - [x] **Re-completing a todo resets `dateCompleted`**
   `PATCH {completed: true}` on a todo that's already done overwrites `dateCompleted` with the current time.
 
-- [ ] **`description` and `category` can't be cleared**
+- [x] **`description` and `category` can't be cleared**
   PATCH can set these fields but never remove them.
 
 - [ ] **Responses use MongoDB's field names**
