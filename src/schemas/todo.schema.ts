@@ -7,8 +7,8 @@ export type Todo = {
     _id?: ObjectId
     title: string
     completed: boolean
-    description?: string
-    category?: string
+    description?: string | null
+    category?: string | null
     dateCreated: Date
     dateCompleted: Date | null
     dateDeleted: Date | null // soft delete: null means the todo is active
@@ -17,8 +17,8 @@ export type Todo = {
 // ---------- Request validation ----------
 
 const title = z.string().trim().min(1).max(200)
-const description = z.string().max(2048)
-const category = z.string().trim().min(1).transform(s => s.toUpperCase())
+const description = z.string().max(2048).nullable().transform(s => (s === '' ? null : s))
+const category = z.string().trim().nullable().transform(s => (s === null || s === '' ? null : s.toUpperCase()))
 
 export const createTodoSchema = z.object({
     title,

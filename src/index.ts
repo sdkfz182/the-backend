@@ -5,7 +5,8 @@ import todoRoutes from './routes/todo.routes'
 
 const app = new Hono()
 
-app.use(logger())
+// Skip request logs when running tests (bun test sets NODE_ENV=test)
+if (process.env.NODE_ENV !== 'test') app.use(logger())
 
 app.get('/', (c) => c.json({ status: 'ok' }))
 
